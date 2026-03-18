@@ -1,0 +1,326 @@
+module Main version 1.0.0
+
+class Program {
+    static method PrintHelp() -> void {
+        ldstr "Simple console calculator commands:"
+        call System.Console.WriteLine(string) -> void
+        ldstr "  help               Show this help"
+        call System.Console.WriteLine(string) -> void
+        ldstr "  add A B            Add A and B"
+        call System.Console.WriteLine(string) -> void
+        ldstr "  sub A B            Subtract B from A"
+        call System.Console.WriteLine(string) -> void
+        ldstr "  mul A B            Multiply A and B"
+        call System.Console.WriteLine(string) -> void
+        ldstr "  div A B            Divide A by B"
+        call System.Console.WriteLine(string) -> void
+        ldstr "  pow A B            A raised to the B"
+        call System.Console.WriteLine(string) -> void
+        ldstr "  or use infix: A + B, A - B, A * B, A / B, A ^ B"
+        call System.Console.WriteLine(string) -> void
+        ldstr "  quit / exit        Exit the program"
+        call System.Console.WriteLine(string) -> void
+        ret
+    }
+
+    static method ParseNum(s: string) -> object {
+        ldloc s
+        call System.Double.Parse(string) -> float64
+        ret
+    }
+
+    static method Compute(op: string, a: float64, b: float64) -> object {
+        local __match_0: object
+
+        ldloc op
+        stloc __match_0
+        ldloc __match_0
+        ldstr "+"
+        ceq
+        ldloc __match_0
+        ldstr "add"
+        ceq
+        or
+        if (stack) {
+            ldloc a
+            ldloc b
+            add
+        }
+
+        ldloc __match_0
+        ldstr "-"
+        ceq
+        ldloc __match_0
+        ldstr "sub"
+        ceq
+        or
+        if (stack) {
+            ldloc a
+            ldloc b
+            sub
+        }
+
+        ldloc __match_0
+        ldstr "*"
+        ceq
+        ldloc __match_0
+        ldstr "mul"
+        ceq
+        or
+        if (stack) {
+            ldloc a
+            ldloc b
+            mul
+        }
+
+        ldloc __match_0
+        ldstr "/"
+        ceq
+        ldloc __match_0
+        ldstr "div"
+        ceq
+        or
+        if (stack) {
+            ldloc b
+            ldc.r8 0.0
+            ceq
+            if (stack) {
+                ldstr "division by zero"
+            } else {
+                ldloc a
+                ldloc b
+                div
+            }
+        }
+
+        ldloc __match_0
+        ldstr "^"
+        ceq
+        ldloc __match_0
+        ldstr "pow"
+        ceq
+        or
+        if (stack) {
+            ldloc a
+            ldloc b
+            call System.Math.Pow(float64, float64) -> float64
+        }
+
+        ldstr "unknown operator '\"'
+        ldloc op
+        call System.Object.ToString() -> string
+        call System.String.Concat(string, string) -> string
+        ldstr "'"
+        call System.String.Concat(string, string) -> string
+        ret
+    }
+
+    static method Main() -> void {
+        local stdin: object
+        local line: object
+        local input: object
+        local __match_0: object
+        local parts: object
+        local result: object
+        local a: object
+        local b: object
+        local e: object
+        local op: object
+        local __telem_0_0: object
+        local __telem_1_0: object
+        local v: object
+
+        ldstr "Simple calculator. Type 'help' for commands."
+        call System.Console.WriteLine(string) -> void
+        ldstr "__stdin" // stdin handle placeholder
+        stloc stdin
+        ldstr ""
+        stloc line
+        ldc.i4 1
+        while (stack) {
+            ldstr ""
+            stloc line
+            ldnull // clear
+            pop
+            ldstr "calc> "
+            call System.Console.Write(string) -> void
+            ldnull // io handle
+            pop // flush
+            ldnull
+            pop
+            call System.Console.ReadLine() -> string
+            stloc line
+            ldc.i4 1 // read_line: push non-zero (success)
+            ldc.i4 0
+            ceq
+            if (stack) {
+                break
+            }
+            ldloc line
+            call System.String.Trim() -> string
+            stloc input
+            ldloc input
+            call System.String.IsNullOrEmpty(string) -> bool
+            if (stack) {
+                continue
+            }
+            ldloc input
+            stloc __match_0
+            ldloc __match_0
+            ldstr "quit"
+            ceq
+            ldloc __match_0
+            ldstr "exit"
+            ceq
+            or
+            if (stack) {
+                break
+            }
+
+            ldloc __match_0
+            ldstr "help"
+            ceq
+            if (stack) {
+                call Main.PrintHelp() -> object
+                pop
+                continue
+            }
+
+            ldloc input
+            call System.String.Split(char[]) -> object
+            stloc parts
+            ldloc parts
+            call System.String.get_Length() -> int32
+            ldc.i4 3
+            ceq
+            if (stack) {
+                ldloc parts
+                ldc.i4 0
+                ldelem
+                call Main.ParseNum(object) -> object
+                stloc __match_0
+                ldloc __match_0
+                ldnull
+                cne
+                if (stack) {
+                    ldloc __match_0
+                    stloc a
+                    ldloc parts
+                    ldc.i4 2
+                    ldelem
+                    call Main.ParseNum(object) -> object
+                    stloc __match_0
+                    ldloc __match_0
+                    ldnull
+                    cne
+                    if (stack) {
+                        ldloc __match_0
+                        stloc b
+                        ldloc parts
+                        ldc.i4 1
+                        ldelem
+                        ldloc a
+                        ldloc b
+                        call Main.Compute(object, object, object) -> object
+                    }
+
+                    ldloc __match_0
+                    ldnull
+                    ceq
+                    if (stack) {
+                        ldloc __match_0
+                        stloc e
+                        ldloc e
+                    }
+
+                }
+
+                ldloc parts
+                ldc.i4 0
+                ldelem
+                stloc op
+                ldloc parts
+                ldc.i4 1
+                ldelem
+                call Main.ParseNum(object) -> object
+                stloc __telem_0_0
+                ldloc parts
+                ldc.i4 2
+                ldelem
+                call Main.ParseNum(object) -> object
+                stloc __telem_1_0
+                ldloc __telem_0_0
+                ldnull
+                cne
+                ldloc __telem_1_0
+                ldnull
+                cne
+                and
+                if (stack) {
+                    ldloc __telem_0_0
+                    stloc a
+                    ldloc __telem_1_0
+                    stloc b
+                    ldloc op
+                    ldloc a
+                    ldloc b
+                    call Main.Compute(object, object, object) -> object
+                }
+
+                ldloc __telem_0_0
+                ldnull
+                ceq
+                ldloc __telem_1_0
+                ldnull
+                ceq
+                or
+                if (stack) {
+                    ldloc __telem_0_0
+                    stloc e
+                    ldloc __telem_1_0
+                    stloc e
+                    ldloc e
+                }
+
+            } else {
+                ldstr "expected two operands, e.g. '3 + 4' or 'add 3 4'"
+            }
+            stloc result
+            ldloc result
+            stloc __match_0
+            ldloc __match_0
+            ldnull
+            cne
+            if (stack) {
+                ldloc __match_0
+                stloc v
+                ldstr "= "
+                ldloc v
+                call System.Object.ToString() -> string
+                call System.String.Concat(string, string) -> string
+                call System.Console.WriteLine(string) -> void
+            }
+
+            ldloc __match_0
+            ldnull
+            ceq
+            if (stack) {
+                ldloc __match_0
+                stloc e
+                ldstr "Error: "
+                ldloc e
+                call System.Object.ToString() -> string
+                call System.String.Concat(string, string) -> string
+                call System.Console.WriteLine(string) -> void
+            }
+
+            ldc.i4 1
+        }
+        ldstr "Goodbye."
+        call System.Console.WriteLine(string) -> void
+        ret
+    }
+    
+
+}
+
